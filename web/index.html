@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Mills &amp; Timber Operations</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --hairline: #e1e0d9;
+    --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --hairline: #2c2c2a;
+      --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { display: flex; height: 100%; }
+  #sidebar {
+    width: 300px; flex: 0 0 300px; overflow-y: auto;
+    background: var(--surface-1); color: var(--ink);
+    border-right: 1px solid var(--border); padding: 16px 18px;
+  }
+  #map { flex: 1; min-width: 0; }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: var(--ink-2); font-size: 12px; margin: 0 0 14px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; cursor: pointer; user-select: none; }
+  .row input { margin: 0; accent-color: var(--ink-2); }
+  .swatch { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 11px; border: 1px solid var(--border); }
+  .swatch.poly { border-radius: 2px; }
+  .row .count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .row .spin { margin-left: auto; color: var(--muted); font-size: 11px; }
+  #totals { font-size: 12px; color: var(--ink-2); padding: 8px 10px; background: var(--page); border: 1px solid var(--hairline); border-radius: 6px; margin-top: 4px; }
+  #totals b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #ops-legend, #grid-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 2px; }
+  .leg { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-2); }
+  .leg .swatch { width: 9px; height: 9px; flex-basis: 9px; }
+  .ops-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--hairline); font-size: 11px; color: var(--muted); line-height: 1.5; }
+  details.info { margin: 2px 0 6px; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+  details.info summary { cursor: pointer; color: var(--muted); font-size: 11px; user-select: none; }
+  details.info summary:hover { color: var(--ink-2); }
+  #wrap { position: relative; }
+  .story-link {
+    display: block; margin: 10px 0 2px; padding: 8px 10px; text-align: center;
+    font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink); background: var(--page); text-decoration: none;
+    border: 1px solid var(--hairline); border-radius: 6px;
+  }
+  .story-link:hover { border-color: var(--muted); }
+  .foot a { color: var(--ink-2); }
+  .maplibregl-popup-content {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--surface-1); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 10px 12px; max-width: 300px;
+  }
+  .maplibregl-popup-tip { border-top-color: var(--surface-1) !important; border-bottom-color: var(--surface-1) !important; }
+  .pop-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .pop-type { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-2); margin-bottom: 6px; }
+  .pop-type .swatch { width: 9px; height: 9px; flex-basis: 9px; }
+  .pop-kv { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+  .pop-kv b { color: var(--ink); font-weight: 600; }
+  .err { color: #d03b3b; font-size: 12px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="sidebar">
+    <h1>US Mills &amp; Timber Operations</h1>
+    <p class="sub">Primary wood-processing facilities, stitched from public sources, with recent harvest-activity layers.</p>
+    <a class="story-link" href="story.html">&#128220; Read the data story &mdash; scrollable explainer</a>
+    <div id="totals">Loading&hellip;</div>
+    <h2>Basemap</h2>
+    <label class="row"><input type="radio" name="basemap" value="streets"><span>Streets (CARTO)</span></label>
+    <label class="row"><input type="radio" name="basemap" value="satellite"><span>Satellite (Esri imagery)</span></label>
+    <h2>Mill types</h2>
+    <details class="info"><summary>Where mill locations come from</summary>
+      No law requires registering a mill, so this layer is stitched: <b>5,216</b> facilities
+      from EPA records (mandatory environmental permits — big mills can't avoid air/water/waste
+      rules, small ones slip through), <b>1,872</b> from the voluntary SREF southern directory,
+      and <b>2,539</b> from 15 state forestry GIS services. Deduplicated to 8,296. The federal
+      TPO survey knows every mill precisely — but releases nothing below county level, by law.
+    </details>
+    <div id="mill-toggles"></div>
+    <h2>Timber operations</h2>
+    <details class="info"><summary>Why coverage differs by region</summary>
+      Green polygons exist only where law creates them: OR/WA/CA Forest Practices Acts require
+      pre-harvest filings (intent, not execution), and USFS FACTS records completed cuts on
+      federal land. The South mandates nothing — so the red raster (UMD/Hansen 30&thinsp;m
+      satellite change detection, 2020+) is its only harvest signal. Loss = any stand
+      replacement; in the South that's overwhelmingly pine-rotation harvest, in the West
+      check for fire first.
+    </details>
+    <div id="ops-legend"></div>
+    <div id="ops-toggles"></div>
+    <h2>Analysis grid</h2>
+    <details class="info"><summary>What the metrics mean</summary>
+      ~150 mi&sup2; cells. <b>Intensity</b> = satellite loss &divide; forest acres per year;
+      industrial pine rotation runs a healthy 2&ndash;4%/yr, so dark Southeast = working
+      forest, not deforestation. <b>Distances</b> = straight line to the nearest sawlog
+      consumer vs pulpwood consumer — separate markets; most wood moves &lt;30&ndash;70 mi.
+      High intensity far from demand is the anomaly signal — after checking mill coverage
+      and (in the West) fire.
+    </details>
+    <div id="grid-toggles"></div>
+    <div id="grid-legend"></div>
+    <div class="foot" id="foot">
+      Mills: EPA FRS (NAICS 3211/3221), SREF Forest Products Locator, state forestry GIS.
+      Operations: OR FERNS, WA DNR FPA, CAL FIRE THP, USFS FACTS.
+      Basemap &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &amp; <a href="https://carto.com/">CARTO</a>.
+    </div>
+  </div>
+  <div id="map"></div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js?v=5"></script>
+</body>
+</html>

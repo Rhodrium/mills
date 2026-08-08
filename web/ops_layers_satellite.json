@@ -1,0 +1,11 @@
+[
+  {
+    "id": "gfw_loss",
+    "type": "raster",
+    "title": "Satellite-detected forest loss 2020+",
+    "tiles": "https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2020&end_year=2025",
+    "attribution": "Forest loss: Hansen/UMD/Google/USGS/NASA via Global Forest Watch",
+    "max_native_zoom": 12,
+    "notes": "UMD tree cover loss (v1.13 as of Aug 2026), annual 30 m Landsat. Loss = stand-replacement from ANY cause: harvest, fire, storm, conversion. In the US South loss is predominantly harvest; in the West mask against fire perimeters before interpreting."
+  }
+]

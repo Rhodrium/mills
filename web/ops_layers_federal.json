@@ -1,0 +1,24 @@
+[
+  {
+    "id": "usfs_facts",
+    "title": "USFS FACTS Timber Harvests (completed 2020+)",
+    "state": "US",
+    "service_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer",
+    "layer_id": 8,
+    "geometry_type": "Polygon",
+    "year_field": "fy_completed",
+    "recommended_where": "date_completed >= DATE '2020-01-01' AND stage_desc = 'Accomplished'",
+    "popup_fields": [
+      "sale_name",
+      "activity_name",
+      "treatment_type",
+      "date_completed",
+      "fy_completed",
+      "gis_acres",
+      "method_desc",
+      "admin_forest_name",
+      "state_abbr"
+    ],
+    "snapshot_file": "data/ops/usfs_facts.geojson"
+  }
+]

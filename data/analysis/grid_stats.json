@@ -1,0 +1,16 @@
+{
+  "cells": 13605,
+  "granules_merged": 15,
+  "loss_years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "national_forest_acres": 475607398,
+  "national_loss_acres_per_yr": 4840234,
+  "permit_acres": 1609910,
+  "facts_acres": 1717101
+}

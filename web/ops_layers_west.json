@@ -1,0 +1,38 @@
+[
+  {
+    "id": "or_ferns",
+    "title": "Oregon FERNS notifications (2025-26)",
+    "state": "OR",
+    "service_url": "https://gis.odf.oregon.gov/ags1/rest/services/Public/FERNSNotifications/MapServer",
+    "layer_id": 21,
+    "geometry_type": "Polygon",
+    "year_field": "NoapYear",
+    "recommended_where": "1=1",
+    "popup_fields": ["OperationName", "OperatorName", "ActType", "UnitArea", "StartDate", "EndDate"],
+    "snapshot_file": "data/ops/or_ferns.geojson"
+  },
+  {
+    "id": "wa_fpa_active",
+    "title": "Washington DNR FPA - Active Harvest by Classification",
+    "state": "WA",
+    "service_url": "https://gis.dnr.wa.gov/site2/rest/services/Public_Forest_Practices/WADNR_PUBLIC_FP_FPA/MapServer",
+    "layer_id": 4,
+    "geometry_type": "Polygon",
+    "year_field": "RECEIVED_DT",
+    "recommended_where": "1=1",
+    "popup_fields": ["FP_ID", "TIMHARV_FP_TY_LABEL_NM", "TIMHARV_RPT_AREA", "CLASSIFICATION", "DECISION", "EXPIRATION_DT"],
+    "snapshot_file": "data/ops/wa_fpa.geojson"
+  },
+  {
+    "id": "ca_thp",
+    "title": "CAL FIRE Timber Harvesting Plans (current)",
+    "state": "CA",
+    "service_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/CAL_FIRE_Timber_Harvesting_Plans_All_WGS84/FeatureServer",
+    "layer_id": 0,
+    "geometry_type": "Polygon",
+    "year_field": "THP_YEAR",
+    "recommended_where": "THP_YEAR >= 2024",
+    "popup_fields": ["HD_NUM", "THP_YEAR", "LANDOWNER", "SILVI_1", "PLAN_STAT", "GIS_ACRES"],
+    "snapshot_file": "data/ops/ca_thp.geojson"
+  }
+]

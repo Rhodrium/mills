@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping America's Timber Supply Chain</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb; --page: #f9f9f7;
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --hairline: #e1e0d9; --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-1: #1a1a19; --page: #0d0d0d;
+      --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+      --hairline: #2c2c2a; --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #map { position: fixed; inset: 0; }
+  #scroll { position: relative; z-index: 10; width: min(480px, 92%); margin-left: 4vw; pointer-events: none; }
+  .step {
+    pointer-events: auto;
+    background: var(--surface-1); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    padding: 20px 22px; margin: 0 0 70vh;
+    opacity: .55; transition: opacity .35s;
+  }
+  .step.active { opacity: 1; }
+  .kicker { font: 700 10.5px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .step h2 { font-size: 19px; margin: 0 0 10px; line-height: 1.25; }
+  .step p { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); margin: 0 0 10px; }
+  .step p:last-child { margin-bottom: 0; }
+  .step b { color: var(--ink); }
+  .hero { margin-top: 12vh; margin-bottom: 85vh; }
+  .hero h1 { font-size: 26px; margin: 0 0 10px; line-height: 1.2; }
+  .hero .down { color: var(--muted); font-size: 12px; margin-top: 14px; }
+  .end { margin-bottom: 18vh; }
+  .btn {
+    display: inline-block; margin-top: 10px; padding: 9px 16px;
+    font: 600 13px system-ui, sans-serif; text-decoration: none;
+    color: var(--surface-1); background: var(--ink);
+    border-radius: 8px;
+  }
+  .maplibregl-ctrl-attrib { font-size: 10px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<main id="scroll">
+
+  <section class="step hero active">
+    <div class="kicker">A data story</div>
+    <h1>Mapping America's timber supply chain</h1>
+    <p>Every wood-processing mill we can find, every signal of active harvesting — all of it
+    free public data. The interesting part is <i>why</i> each piece exists at all: some of it
+    is a byproduct of environmental law, some is volunteered, some is legally mandated in
+    exactly three states, and the rest has to be seen from orbit.</p>
+    <p class="down">Scroll &darr;</p>
+  </section>
+
+  <section class="step" data-state="goal">
+    <div class="kicker">The project</div>
+    <h2>One question drives the map</h2>
+    <p><b>Where is the US timber supply chain out of balance?</b> Wood is heavy and cheap, so
+    it rarely travels far — which means mills and forests have to balance <i>locally</i>, wood
+    basket by wood basket. Before any of that analysis, you need the physical layer: the mills
+    (8,296 so far, colored by what they make) and the harvesting around them.</p>
+  </section>
+
+  <section class="step" data-state="permits-net">
+    <div class="kicker">The mills &middot; 1 of 3</div>
+    <h2>There is no mill registry — but there is the EPA</h2>
+    <p>No law requires registering a sawmill as a sawmill. But run a big mill and you can't
+    avoid environmental law: drying kilns and boilers need <b>Clean Air Act</b> permits,
+    wastewater needs <b>Clean Water Act</b> permits, wood preservers handle regulated waste.
+    Those mandatory filings — triggered by <i>pollution</i>, not <i>mill-ness</i> — put
+    <b>5,216 wood facilities</b>, all geocoded, into EPA's registry.</p>
+    <p>The dots shown here are <b>pulp &amp; paper mills only</b>: the most permit-bound tier,
+    where this net is essentially a census. Its blind spots: small dry sawmills slip through
+    entirely, and closed mills linger because nobody has to deregister.</p>
+  </section>
+
+  <section class="step" data-state="directories">
+    <div class="kicker">The mills &middot; 2 of 3</div>
+    <h2>The South volunteers; the federal census is sealed</h2>
+    <p>The South is the best-mapped region because its state foresters and extension services
+    maintain <b>voluntary public directories</b> — the SREF mill locator (1,872 mills) plus
+    GIS services from six southeastern states (1,518). Nine northern and western states add
+    1,021 more. Mills can opt out; nothing is required. After cross-source dedupe:
+    <b>8,296 unique facilities</b>.</p>
+    <p>The irony: the US Forest Service <b>already surveys every primary mill annually</b> —
+    location, wood receipts, even which counties each mill buys from. But federal
+    confidentiality law bars releasing any mill-level record. The public gets county totals.
+    That's why this layer is stitched from permits and volunteers instead of the perfect
+    dataset sitting in a federal database.</p>
+  </section>
+
+  <section class="step" data-state="coverage">
+    <div class="kicker">The mills &middot; 3 of 3</div>
+    <h2>Where the mill map is wrong</h2>
+    <p>Benchmarked against the Census (2,685 employer sawmills, 2023): <b>capacity-weighted
+    coverage exceeds 90%</b> — big mills can't hide. Facility counts are another story. The
+    South and Lake States run 2&ndash;3&times; the benchmark (directories catch one-person
+    mills the Census excludes). But <b>Pennsylvania — the #1 sawmill state — shows only 29%</b>
+    of its employer mills; New York, 11%. No state GIS, and small hardwood mills don't need
+    federal permits.</p>
+    <p>You're looking at Pennsylvania, sawmills only. The sparse dots mean <i>missing data,
+    not missing industry</i> — the caveat every anomaly hunt has to carry.</p>
+  </section>
+
+  <section class="step" data-state="west">
+    <div class="kicker">The operations &middot; 1 of 3</div>
+    <h2>Three states file before they cut</h2>
+    <p><b>Forest Practices Acts</b> — Oregon 1971, California 1973, Washington 1974 — require
+    filing with the state <i>before</i> harvesting private land: Oregon notifications,
+    Washington applications, California Timber Harvesting Plans (prepared by a licensed
+    forester, functioning as environmental review). All three publish the polygons. No other
+    US region mandates anything comparable.</p>
+    <p>Colors are filing year — darker is newer. Read with care: these record <b>intent, not
+    execution</b>, and Washington's "active" layer carries long-running permits back to 2008.</p>
+  </section>
+
+  <section class="step" data-state="federal">
+    <div class="kicker">The operations &middot; 2 of 3</div>
+    <h2>Federal land keeps its own books</h2>
+    <p>On National Forests the Forest Service tracks its own work — <b>FACTS</b>:
+    <b>46,232 completed harvest treatments since 2020</b>, nationwide. It's the only layer
+    recording <i>finished</i> harvests rather than permissions. Its limits: units self-report
+    spatial data (historically optional, so it's incomplete), and federal timber is a modest
+    share of the national cut. The big volumes are private.</p>
+  </section>
+
+  <section class="step" data-state="south">
+    <div class="kicker">The operations &middot; 3 of 3</div>
+    <h2>The biggest wood basket is legally invisible</h2>
+    <p>The US South has <b>no statewide harvest notification law</b>. Georgia's system applies
+    only where county ordinances demand it — and its data is access-gated. Virginia's logger
+    notifications stay internal. ~86% of southern timberland is private. The filings simply
+    don't exist.</p>
+    <p>The substitute is orbit: <b>UMD/Hansen Landsat change detection</b> — 30 m resolution,
+    annual, global. Every red pixel is canopy loss since 2020. Loss means <i>any</i> stand
+    replacement, but in the South it's overwhelmingly the 25&ndash;35-year clearcut-and-replant
+    pine rotation. This checkerboard <b>is</b> the southern timber industry, visible from
+    space, no paperwork required. (It lags reality by ~6&ndash;18 months.)</p>
+  </section>
+
+  <section class="step" data-state="intensity">
+    <div class="kicker">The analysis &middot; 1 of 2</div>
+    <h2>Harvest intensity: % of forest cut per year</h2>
+    <p>Raw activity maps mostly show where forests are. So we aggregate everything to
+    ~150 mi&sup2; cells and normalize: <b>satellite loss per year &divide; forest area = %
+    of forest cut annually</b>.</p>
+    <p>Calibration makes it readable. An industrial pine rotation of 25&ndash;35 years implies
+    a steady <b>2&ndash;4% per year</b> — so the dark Southeast is <i>healthy working
+    forest</i> on schedule, not deforestation; it regrows. Sustained rates above that, or
+    sudden spikes, point to salvage, land conversion, or overcutting. One known bias: western
+    burn scars still read as "harvest" until fire perimeters are masked out.</p>
+  </section>
+
+  <section class="step" data-state="distance">
+    <div class="kicker">The analysis &middot; 2 of 2</div>
+    <h2>Distance to demand — and the anomaly recipe</h2>
+    <p>Historically, <b>~90% of wood moves under 30&ndash;70 miles</b>; pulpwood tops out
+    around a two-hour haul. And there are really two markets — <b>sawlogs</b> (sawmills,
+    panel plants) and <b>pulpwood</b> (pulp, chip, pellet mills) — tracked separately.
+    This view: distance to the nearest pulpwood consumer. Dark cells sit 100+ miles from
+    any buyer; thinnings there are uneconomic, residues near-worthless.</p>
+    <p>The hunt this enables: <b>high harvest intensity AND far from demand</b> — wood
+    traveling uneconomic distances, an export story, or a mill the data is missing. That
+    ambiguity is the point: every anomaly is either a supply-chain insight or a data gap,
+    and both are worth finding.</p>
+  </section>
+
+  <section class="step end" data-state="goal">
+    <div class="kicker">Your turn</div>
+    <h2>Explore it yourself</h2>
+    <p>Everything in this story is live in the interactive app: toggle mill types, permit
+    layers, the satellite loss overlay, and the analysis grid; click anything for its
+    numbers. Next up for the project: fire masking, a supply/demand ratio surface, the
+    permit-vs-execution join on the West Coast, and per-mill timber-supply profiles from
+    the federal forest inventory API.</p>
+    <a class="btn" href="index.html">Open the interactive map &rarr;</a>
+  </section>
+
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js?v=5"></script>
+<script src="scrolly.js?v=1"></script>
+</body>
+</html>
